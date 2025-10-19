@@ -10,8 +10,9 @@
       <class>org.example.model.ComponentService</class>
       <class>org.example.model.Consumable</class>
       <class>org.example.model.Component</class>
-      <class>org.example.model.Client</class>
       <class>org.example.model.ServiceRequest</class>
+      <class>org.example.model.AbstractEntity</class>
+      <class>org.example.model.Client</class>
 
       <exclude-unlisted-classes>true</exclude-unlisted-classes>
       <shared-cache-mode>NONE</shared-cache-mode>
@@ -22,6 +23,8 @@
           <property name="jakarta.persistence.jdbc.user" value="nbd"/>
           <property name="jakarta.persistence.jdbc.password" value="nbdpassword"/>
           <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+          <property name="jakarta.persistence.sql-load-script-source" value="META-INF/data.sql"/>
+
           <property name="hibernate.show_sql" value="true"/>
           <property name="hibernate.format_sql" value="true"/>
       </properties>

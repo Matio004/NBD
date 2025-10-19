@@ -4,32 +4,68 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Entity
 @Table(name = "ServiceRequest")
 @Access(AccessType.FIELD)
-public abstract class ServiceRequest  {
+public class ServiceRequest  {
     @Id
-    @Column(name = "Id")
-    @SequenceGenerator(initialValue = 10, name = "serviceIdSequence")
-    @GeneratedValue(generator = "serviceIdSequence")
+    @Column(name = "serviceRequestId")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(nullable = false)
+    @Column(name = "beginTime")
     private LocalDateTime beginTime;
 
-    @Column(nullable = false)
+    @Column(name = "endTime")
     private LocalDateTime endTime;
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @NotNull
-    @JoinColumn(name = "clientId", nullable = false)
-    private List<Client> client;
+    @JoinColumn(name = "clientid")
+    private Client client;
 
     @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
     @NotNull
     @JoinColumn(name = "serviceId")
     private Service service;
 
+    public long getId() {
+        return id;
+    }
+
+    public LocalDateTime getBeginTime() {
+        return beginTime;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public Client getClient() {
+        return client;
+    }
+
+    public Service getService() {
+        return service;
+    }
+
+    public ServiceRequest() {
+
+    }
+
+    public ServiceRequest(LocalDateTime beginTime, Client client, Service service) {
+        this.beginTime = beginTime;
+        this.client = client;
+        this.service = service;
+    }
+
+    @Override
+    public String toString() {
+        return "ServiceRequest{" +
+                "id=" + id +
+                ", beginTime=" + beginTime +
+                ", endTime=" + endTime +
+                '}';
+    }
 }

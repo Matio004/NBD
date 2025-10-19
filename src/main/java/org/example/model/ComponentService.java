@@ -5,9 +5,9 @@ import jakarta.persistence.*;
 @Entity
 @Access(AccessType.FIELD)
 @DiscriminatorValue("componentService")
-public abstract class ComponentService extends Service {
+public class ComponentService extends Service {
     @Embedded
-    @AttributeOverride(name = "name", column = @Column(name = "ComponentName"))
-    @AttributeOverride(name = "price", column = @Column(name = "ComponentPrice"))
+    @AttributeOverride(name = "name", column = @Column(name = "componentName"))
+    @AttributeOverride(name = "price", column = @Column(name = "componentPrice"))
     private Component component;
 }

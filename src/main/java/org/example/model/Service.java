@@ -2,6 +2,8 @@ package org.example.model;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "type")
@@ -9,17 +11,22 @@ import jakarta.persistence.*;
 @Access(AccessType.FIELD)
 public abstract class Service extends AbstractEntity {
     @Id
-    @Column(name = "Id")
-    @SequenceGenerator(initialValue = 0, name = "serviceIdSequence")
-    @GeneratedValue(generator = "serviceIdSequence")
+    @Column(name = "serviceId")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(name = "BasePrice")
+    @Column(name = "basePrice")
     private int basePrice;
 
-    @Column(name = "Name")
+    @Column(name = "name")
     private String name;
 
-    @Column(name = "Description")
+    @Column(name = "description")
     private String description;
+
+    @OneToMany(
+            mappedBy = "service",
+            fetch = FetchType.LAZY
+    )
+    private List<ServiceRequest> serviceRequests;
 }

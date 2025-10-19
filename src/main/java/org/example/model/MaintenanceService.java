@@ -7,12 +7,12 @@ import jakarta.validation.constraints.NotNull;
 @Access(AccessType.FIELD)
 @DiscriminatorValue("maintenanceService")
 public class MaintenanceService extends Service {
-    @Column(name = "ComplexityModifier")
+    @Column(name = "complexityModifier")
     private double complexityModifier;
 
     @Embedded
-    @AttributeOverride(name = "price", column = @Column(name = "ConsumablePrice"))
-    @AttributeOverride(name = "quantity", column = @Column(name = "ConsumableQuantity"))
+    @AttributeOverride(name = "price", column = @Column(name = "consumablePrice"))
+    @AttributeOverride(name = "quantity", column = @Column(name = "consumableQuantity"))
     @NotNull
     private Consumable consumable;
 }

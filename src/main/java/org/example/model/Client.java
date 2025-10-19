@@ -85,4 +85,8 @@ public class Client extends AbstractEntity {
     public void newRequest() {
         countRequests++;
     }
+
+    public void removeRequest() {
+        countRequests--;
+    }
 }

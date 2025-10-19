@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "ServiceRequest")
 @Access(AccessType.FIELD)
-public class ServiceRequest  {
+public class ServiceRequest extends AbstractEntity {
     @Id
     @Column(name = "serviceRequestId")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,6 +48,10 @@ public class ServiceRequest  {
 
     public Service getService() {
         return service;
+    }
+
+    public void endService(LocalDateTime time) {
+        endTime = time;
     }
 
     public ServiceRequest() {

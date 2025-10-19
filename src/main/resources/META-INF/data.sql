@@ -6,4 +6,4 @@ INSERT INTO service (serviceid, type, version, baseprice, name, description, com
 
 INSERT INTO service (serviceid, type, version, baseprice, name, description, complexitymodifier, componentname, componentprice, consumableprice, consumablequantity) VALUES (101, 'maintenanceService', 0, 10, 'Wymiana pasty termoprzewodzącej', 'Wymiana pasty, na termal grizzly cryonaut', 1.5, null, null, 4, 2);
 
-INSERT INTO servicerequest (servicerequestid, begintime, endtime, clientid, serviceid) VALUES (100, '2025-10-19 12:00:06', null, 100, 100);
+INSERT INTO servicerequest (servicerequestid, begintime, endtime, clientid, serviceid, version) VALUES (100, '2025-10-19 12:00:06', null, 100, 100, 0);

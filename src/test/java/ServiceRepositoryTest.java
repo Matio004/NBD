@@ -32,8 +32,6 @@ public class ServiceRepositoryTest {
     @Test
     void testConnection() {
         assertNotNull(serviceRepository.read(100));
-
-        System.out.println(serviceRepository.read(100) instanceof ComponentService);
     }
 
 }

@@ -52,6 +52,17 @@ public class ServiceRequestRepositoryTest {
         // Nie można dodać nowego zlecenia jeżeli klient ma już 5
         assertFalse(serviceRequestRepository.create(serviceRequest1));
         assertNull(serviceRequestRepository.read(2));
+    }
+
+    @Test
+    void testEndServiceRequest() {
+        assertNull(em.find(ServiceRequest.class, 100).getEndTime());
+        assertEquals(1, em.find(Client.class, 100).getCountRequests());
+        serviceRequestRepository.endRequest(100);
+
+
+        assertNotNull(em.find(ServiceRequest.class, 100).getEndTime());
+        assertEquals(0, em.find(Client.class, 100).getCountRequests());
 
     }
 }

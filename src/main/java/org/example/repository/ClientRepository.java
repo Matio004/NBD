@@ -29,14 +29,4 @@ public class ClientRepository implements Repository<Client> {
     public Client read(long key) {
         return em.find(Client.class, key);
     }
-
-    @Override
-    public boolean update(Client object) {
-        return false;
-    }
-
-    @Override
-    public boolean delete(Client object) {
-        return false;
-    }
 }

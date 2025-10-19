@@ -43,13 +43,8 @@ public class ServiceRequestRepository implements Repository<ServiceRequest> {
         return em.find(ServiceRequest.class, key);
     }
 
-    @Override
     public boolean update(ServiceRequest object) {
         return false;
     }
 
-    @Override
-    public boolean delete(ServiceRequest object) {
-        return false;
-    }
 }

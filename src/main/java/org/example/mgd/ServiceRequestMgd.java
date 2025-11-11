@@ -1,11 +1,12 @@
 package org.example.mgd;
 
 import org.bson.codecs.pojo.annotations.BsonProperty;
-
+import org.bson.codecs.pojo.annotations.BsonCreator;
 
 import java.time.LocalDateTime;
 
 public class ServiceRequestMgd {
+
     @BsonProperty("id")
     private long id;
 
@@ -21,6 +22,7 @@ public class ServiceRequestMgd {
     @BsonProperty("service")
     private long service;
 
+    @BsonCreator
     public ServiceRequestMgd(
             @BsonProperty("id") long id,
             @BsonProperty("beginTime") LocalDateTime beginTime,

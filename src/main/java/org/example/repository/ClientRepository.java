@@ -1,32 +1,65 @@
 package org.example.repository;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import org.example.model.Client;
+import com.mongodb.client.MongoCollection;
+import org.example.mgd.ClientMgd;
 
-public class ClientRepository implements Repository<Client> {
-    private final EntityManager em;
+import java.util.ArrayList;
+import java.util.List;
 
-    public ClientRepository(EntityManager em) {
-        this.em = em;
-    }
+import static com.mongodb.client.model.Filters.eq;
 
+public class ClientRepository extends MongoRepository<ClientMgd> {
+    private final MongoCollection<ClientMgd> collection = getMongoDatabase()
+            .getCollection("clients", ClientMgd.class);
     @Override
-    public boolean create(Client object) {
-        EntityTransaction transaction = em.getTransaction();
+    public boolean create(ClientMgd object) {
         try {
-            transaction.begin();
-            em.persist(object);
-            transaction.commit();
+            collection.insertOne(object);
             return true;
         } catch (Exception e) {
-            transaction.rollback();
+            e.printStackTrace();
             return false;
         }
     }
 
     @Override
-    public Client read(long key) {
-        return em.find(Client.class, key);
+    public ClientMgd read(long key) {
+        try {
+            return collection.find(eq("id", key)).first();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    @Override
+    public boolean update(ClientMgd object) {
+        try {
+            collection.replaceOne(eq("id", object.getId()), object);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public boolean delete(long id) {
+        try {
+            collection.deleteOne(eq("id", id));
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public List<ClientMgd> findAll() {
+        try {
+            return collection.find().into(new ArrayList<>());
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

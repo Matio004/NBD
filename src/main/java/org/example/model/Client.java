@@ -1,38 +1,18 @@
 package org.example.model;
 
-import jakarta.persistence.*;
 
-import java.util.List;
-
-@Entity
-@Table(name = "Client")
-@Access(AccessType.FIELD)
-public class Client extends AbstractEntity {
-    @Id
-    @Column(name = "clientId")
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+public class Client {
     private long id;
 
-    @Column(name = "firstName")
     private String firstName;
 
-    @Column(name = "lastName")
     private String lastName;
 
-    @Column(name = "email", unique = true)
     private String email;
 
-    @Column(name = "phoneNumber", unique = true)
     private String phoneNumber;
 
-    @Column(name = "countRequests")
     private int countRequests = 0;
-
-    @OneToMany(
-            mappedBy = "client",
-            fetch = FetchType.LAZY
-    )
-    private List<ServiceRequest> serviceRequests;
 
     @Override
     public String toString() {
@@ -43,7 +23,6 @@ public class Client extends AbstractEntity {
                 ", email='" + email + '\'' +
                 ", phoneNumber='" + phoneNumber + '\'' +
                 ", countRequests=" + countRequests +
-                ", serviceRequests=" + serviceRequests +
                 '}';
     }
 
@@ -51,11 +30,20 @@ public class Client extends AbstractEntity {
 
     }
 
-    public Client(String firstName, String lastName, String email, String phoneNumber) {
+    public Client(
+            long id,
+            String firstName,
+            String lastName,
+            String email,
+            String phoneNumber,
+            int countRequests
+    ) {
+        this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.countRequests = countRequests;
     }
 
     public long getId() {

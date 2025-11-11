@@ -2,17 +2,24 @@ package org.example.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 
-@Entity
-@Access(AccessType.FIELD)
-@DiscriminatorValue("maintenanceService")
 public class MaintenanceService extends Service {
-    @Column(name = "complexityModifier")
     private double complexityModifier;
 
-    @Embedded
-    @AttributeOverride(name = "price", column = @Column(name = "consumablePrice"))
-    @AttributeOverride(name = "quantity", column = @Column(name = "consumableQuantity"))
-    @NotNull
     private Consumable consumable;
+
+    public MaintenanceService(long id, int basePrice, String name, String description, double complexityModifier, Consumable consumable) {
+        super(id, basePrice, name, description);
+        this.complexityModifier = complexityModifier;
+        this.consumable = consumable;
+    }
+
+    public double getComplexityModifier() {
+        return complexityModifier;
+    }
+
+    public Consumable getConsumable() {
+        return consumable;
+    }
 }

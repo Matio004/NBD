@@ -5,29 +5,17 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "ServiceRequest")
-@Access(AccessType.FIELD)
+
 public class ServiceRequest extends AbstractEntity {
-    @Id
-    @Column(name = "serviceRequestId")
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private long id;
 
-    @Column(name = "beginTime")
     private LocalDateTime beginTime;
 
-    @Column(name = "endTime")
     private LocalDateTime endTime;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @NotNull
-    @JoinColumn(name = "clientid")
     private Client client;
 
-    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
-    @NotNull
-    @JoinColumn(name = "serviceId")
     private Service service;
 
     public long getId() {

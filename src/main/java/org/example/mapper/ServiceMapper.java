@@ -1,5 +1,6 @@
 package org.example.mapper;
 
+import org.bson.Document;
 import org.example.mgd.ComponentServiceComponentMgd;
 import org.example.mgd.MaintenanceServiceConsumableMgd;
 import org.example.mgd.ServiceMgd;
@@ -46,7 +47,7 @@ public class ServiceMapper {
         return new ComponentService(
                 service.getId(),
                 service.getBasePrice(),
-                service.getComponentName(),
+                service.getName(),
                 service.getDescription(),
                 new Component(
                         service.getComponentName(),
@@ -86,5 +87,30 @@ public class ServiceMapper {
                 service.getComponent().getName(),
                 service.getComponent().getPrice()
         );
+    }
+
+    public static ServiceMgd documentToMgd(Document document) {
+        if (document.containsKey(COMPONENT_NAME)) {
+            return new ComponentServiceComponentMgd(
+                    document.get(ID, Long.class),
+                    document.get(BASE_PRICE, Integer.class),
+                    document.get(NAME, String.class),
+                    document.get(DESCRIPTION, String.class),
+                    document.get(COMPONENT_NAME, String.class),
+                    document.get(COMPONENT_PRICE, Float.class)
+            );
+        } else if (document.containsKey(COMPLEXITY_MODIFIER)) {
+            return new MaintenanceServiceConsumableMgd(
+                    document.get(ID, Long.class),
+                    document.get(BASE_PRICE, Integer.class),
+                    document.get(NAME, String.class),
+                    document.get(DESCRIPTION, String.class),
+                    document.get(COMPLEXITY_MODIFIER, Float.class),
+                    document.get(CONSUMABLE_PRICE, Integer.class),
+                    document.get(CONSUMABLE_QUANTITY, Integer.class)
+            );
+        } else {
+            return null;
+        }
     }
 }

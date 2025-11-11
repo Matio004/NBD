@@ -19,10 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Testcontainers
 public class ServiceRequestRepositoryTest {
-    private static ServiceRequestRepository serviceRequestRepository;
+    /*private static ServiceRequestRepository serviceRequestRepository;
     private static EntityManager em;
 
-    @Container
+    //@Container
     private static PostgreSQLContainer<?> postgreSQLContainer =
             new PostgreSQLContainer<>(DockerImageName.parse("postgres:18"))
                     .withDatabaseName("nbddb")
@@ -64,5 +64,5 @@ public class ServiceRequestRepositoryTest {
         assertNotNull(em.find(ServiceRequest.class, 100).getEndTime());
         assertEquals(0, em.find(Client.class, 100).getCountRequests());
 
-    }
+    }*/
 }

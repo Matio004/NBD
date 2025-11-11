@@ -1,11 +1,4 @@
-
-import org.example.manager.ClientManager;
-import org.example.model.Client;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
+package org.example.repository;
 
 //@Testcontainers
 public class ClientRepositoryTest {

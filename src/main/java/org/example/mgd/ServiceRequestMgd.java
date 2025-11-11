@@ -34,4 +34,24 @@ public class ServiceRequestMgd {
         this.client = client;
         this.service = service;
     }
+
+    public long getId() {
+        return id;
+    }
+
+    public LocalDateTime getBeginTime() {
+        return beginTime;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public long getClient() {
+        return client;
+    }
+
+    public long getService() {
+        return service;
+    }
 }

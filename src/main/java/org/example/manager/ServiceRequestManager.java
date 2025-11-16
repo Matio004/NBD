@@ -1,8 +1,14 @@
 package org.example.manager;
 
+import org.example.mapper.ClientMapper;
+import org.example.mapper.ServiceRequestMapper;
+import org.example.mgd.ClientMgd;
+import org.example.mgd.ServiceRequestMgd;
+import org.example.model.Client;
 import org.example.model.ServiceRequest;
 import org.example.repository.ServiceRequestRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ServiceRequestManager implements AutoCloseable {
@@ -13,23 +19,27 @@ public class ServiceRequestManager implements AutoCloseable {
     }
 
     public boolean newRequest(ServiceRequest request) {
-        return false;
+        return repository.create(ServiceRequestMapper.mongoFromServiceRequest(request));
     }
 
     public boolean endRequest(ServiceRequest request) {
-        return false;
+        return repository.update(ServiceRequestMapper.mongoFromServiceRequest(request));
     }
 
     public boolean removeRequest(ServiceRequest request) {
-        return false;
+        return repository.delete(request.getId());
     }
 
     public List<ServiceRequest> findAll() {
-        return List.of();
+        List<ServiceRequest> requests = new ArrayList<>();
+        for (ServiceRequestMgd serviceRequestMgd: repository.findAll()) {
+            requests.add(ServiceRequestMapper.serviceRequestFromMongo(serviceRequestMgd));
+        }
+        return requests;
     }
 
     public ServiceRequest findRequest(long id) {
-        return null;
+        return ServiceRequestMapper.serviceRequestFromMongo(repository.read(id));
     }
 
     @Override

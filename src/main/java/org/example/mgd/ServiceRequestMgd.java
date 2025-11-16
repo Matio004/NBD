@@ -1,32 +1,35 @@
 package org.example.mgd;
 
+import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 public class ServiceRequestMgd {
     @BsonProperty("id")
     private long id;
 
     @BsonProperty("beginTime")
-    private LocalDateTime beginTime;
+    private Date beginTime;
 
     @BsonProperty("endTime")
-    private LocalDateTime endTime;
+    private Date endTime;
 
     @BsonProperty("client")
-    private long client;
+    private ClientMgd client;
 
     @BsonProperty("service")
-    private long service;
+    private ServiceMgd service;
 
+
+    @BsonCreator
     public ServiceRequestMgd(
             @BsonProperty("id") long id,
-            @BsonProperty("beginTime") LocalDateTime beginTime,
-            @BsonProperty("endTime") LocalDateTime endTime,
-            @BsonProperty("client") long client,
-            @BsonProperty("service") long service
+            @BsonProperty("beginTime") Date beginTime,
+            @BsonProperty("endTime") Date endTime,
+            @BsonProperty("client") ClientMgd client,
+            @BsonProperty("service") ServiceMgd service
     ) {
         this.id = id;
         this.beginTime = beginTime;
@@ -35,23 +38,35 @@ public class ServiceRequestMgd {
         this.service = service;
     }
 
+    public ServiceRequestMgd(
+            @BsonProperty("id") long id,
+            @BsonProperty("beginTime") Date beginTime,
+            @BsonProperty("client") ClientMgd client,
+            @BsonProperty("service") ServiceMgd service
+    ) {
+        this.id = id;
+        this.beginTime = beginTime;
+        this.client = client;
+        this.service = service;
+    }
+
     public long getId() {
         return id;
     }
 
-    public LocalDateTime getBeginTime() {
+    public Date getBeginTime() {
         return beginTime;
     }
 
-    public LocalDateTime getEndTime() {
+    public Date getEndTime() {
         return endTime;
     }
 
-    public long getClient() {
+    public ClientMgd getClient() {
         return client;
     }
 
-    public long getService() {
+    public ServiceMgd getService() {
         return service;
     }
 }

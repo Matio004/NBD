@@ -1,8 +1,5 @@
 package org.example.model;
 
-import jakarta.persistence.Access;
-import jakarta.persistence.AccessType;
-import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
 

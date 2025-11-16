@@ -1,16 +1,22 @@
 package org.example.repository;
 
+import com.mongodb.MongoWriteException;
 import org.example.mgd.ClientMgd;
 import org.junit.jupiter.api.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ClientRepositoryTest {
-    ClientRepository clientRepository = new ClientRepository();
+    ClientRepository clientRepository;
 
     @BeforeEach
     public void setUp() {
-        clientRepository.getMongoDatabase().getCollection("clients").drop();
+        try (ClientRepository temp = new ClientRepository()) {
+            temp.getMongoDatabase().getCollection("clients").drop();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        clientRepository = new ClientRepository();
     }
 
     @AfterEach
@@ -28,7 +34,25 @@ public class ClientRepositoryTest {
                 "123456789",
                 0
         );
-        clientRepository.create(client);
+        ClientMgd negative = new ClientMgd(
+                1,
+                "Wiktor",
+                "Kowalski",
+                "wk@wp.pl",
+                "123456789",
+                -1
+        );
+        ClientMgd over5 = new ClientMgd(
+                2,
+                "Wiktor",
+                "Kowalski",
+                "wk@wp.pl",
+                "123456789",
+                6
+        );
+        assertFalse(clientRepository.create(negative));
+        assertFalse(clientRepository.create(over5));
+        assertTrue(clientRepository.create(client));
         assertEquals(0, clientRepository.read(0).getId());
         assertEquals(1, clientRepository.findAll().size());
     }

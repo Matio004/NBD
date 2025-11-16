@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Calendar;
 import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ServiceRequestManagerTest {
-
     ServiceRequestManager serviceRequestManager;
     ClientManager clientManager;
     ServiceManager serviceManager;
@@ -36,10 +36,6 @@ class ServiceRequestManagerTest {
 
     @BeforeEach
     void setUp() {
-        serviceRequestManager = new ServiceRequestManager();
-        clientManager = new ClientManager();
-        serviceManager = new ServiceManager();
-
         try(ClientRepository repository = new ClientRepository()){
             repository.getMongoDatabase().getCollection("clients").drop();
             repository.getMongoDatabase().getCollection("services").drop();
@@ -47,9 +43,12 @@ class ServiceRequestManagerTest {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+        serviceRequestManager = new ServiceRequestManager();
+        clientManager = new ClientManager();
+        serviceManager = new ServiceManager();
+
         clientManager.addClient(testClient);
         serviceManager.addService(testService);
-
     }
 
     @AfterEach
@@ -102,7 +101,8 @@ class ServiceRequestManagerTest {
 
     @Test
     void removeRequest() {
-        ServiceRequest request = new ServiceRequest(0,
+        ServiceRequest request = new ServiceRequest(
+                0,
                 new Date(),
                 new Date(),
                 testClient,
@@ -113,7 +113,35 @@ class ServiceRequestManagerTest {
         assertFalse(serviceRequestManager.findAll().isEmpty());
         assertTrue(serviceRequestManager.removeRequest(request));
         assertTrue(serviceRequestManager.findAll().isEmpty());
+    }
 
+    @Test
+    void businessLogic() {
+        for (int i=0; i<5; i++) {
+            assertTrue(serviceRequestManager.newRequest(new ServiceRequest(
+                    i,
+                    new Date(),
+                    null,
+                    testClient,
+                    testService
+            )));
+        }
+        assertFalse(serviceRequestManager.newRequest(new ServiceRequest(
+                5,
+                new Date(),
+                null,
+                testClient,
+                testService
+        )));
 
+        ServiceRequest end = serviceRequestManager.findRequest(0);
+        LocalDateTime now = LocalDateTime.now();
+        Date endTime = Date.from(now.plusDays(7).atZone(ZoneId.systemDefault()).toInstant());
+        Date endTime2 = Date.from(now.plusDays(70).atZone(ZoneId.systemDefault()).toInstant());
+
+        end.endService(endTime);
+        assertTrue(serviceRequestManager.endRequest(end));
+        end.endService(endTime2);
+        assertFalse(serviceRequestManager.endRequest(end));
     }
 }

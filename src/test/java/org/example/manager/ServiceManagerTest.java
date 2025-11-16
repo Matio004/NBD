@@ -22,12 +22,12 @@ public class ServiceManagerTest {
 
     @BeforeEach
     void setUp() {
-        manager = new ServiceManager();
         try (ServiceRepository repository = new ServiceRepository()){
             repository.getMongoDatabase().getCollection("services").drop();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+        manager = new ServiceManager();
     }
 
     @AfterEach

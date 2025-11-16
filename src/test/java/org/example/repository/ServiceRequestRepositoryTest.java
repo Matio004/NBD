@@ -16,9 +16,9 @@ import java.util.Date;
 
 
 public class ServiceRequestRepositoryTest {
-    ServiceRequestRepository repository = new ServiceRequestRepository();
-    ClientRepository clientRepository = new ClientRepository();
-    ServiceRepository serviceRepository = new ServiceRepository();
+    ServiceRequestRepository repository;
+    ClientRepository clientRepository;
+    ServiceRepository serviceRepository;
 
     ClientMgd testClient = new ClientMgd(
             0,
@@ -40,9 +40,16 @@ public class ServiceRequestRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        repository.getMongoDatabase().getCollection("serviceRequests").drop();
-        clientRepository.getMongoDatabase().getCollection("clients").drop();
-        serviceRepository.getMongoDatabase().getCollection("services").drop();
+        try (ClientRepository temp = new ClientRepository()) {
+            temp.getMongoDatabase().getCollection("clients").drop();
+            temp.getMongoDatabase().getCollection("serviceRequests").drop();
+            temp.getMongoDatabase().getCollection("services").drop();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        repository = new ServiceRequestRepository();
+        clientRepository = new ClientRepository();
+        serviceRepository = new ServiceRepository();
 
         clientRepository.create(testClient);
         serviceRepository.create(testService);
@@ -92,6 +99,11 @@ public class ServiceRequestRepositoryTest {
         );
         assertFalse(repository.update(requestMgd));
         assertTrue(repository.update(updated));
+        try (ServiceRequestRepository repository1 = new ServiceRequestRepository()) {
+            assertFalse(repository1.update(updated));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         assertEquals(0, requestMgd.getClient().getCountRequests());
         assertEquals(end, repository.read(0).getEndTime());
     }

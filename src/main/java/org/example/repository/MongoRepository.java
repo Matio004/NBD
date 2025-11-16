@@ -54,27 +54,27 @@ public abstract class MongoRepository<T> implements Repository<T> {
                                 {
                                     $jsonSchema: {
                                         bsonType: "object",
-                                        required: ["id", "email", "phoneNumber"]
+                                        required: ["id", "email", "phoneNumber"],
                                         properties: {
                                             id: {
                                                 bsonType: "long"
-                                            }
+                                            },
                                             firstName: {
                                                 bsonType: "string"
-                                            }
+                                            },
                                             lastName: {
                                                 bsonType: "string"
-                                            }
+                                            },
                                             email: {
                                                 bsonType: "string"
-                                            }
+                                            },
                                             phoneNumber: {
                                                 bsonType: "string"
-                                            }
+                                            },
                                             countRequests: {
-                                                "bsonType": "int",
-                                                "minimum": 0,
-                                                "maximum": 5
+                                                bsonType: "int",
+                                                minimum: 0,
+                                                maximum: 5
                                             }
                                         }
                                     }

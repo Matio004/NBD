@@ -10,16 +10,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 public class ServiceRepositoryTest {
-    ServiceRepository serviceRepository = new ServiceRepository();
+    ServiceRepository serviceRepository;
 
     @BeforeEach
     public void before() {
-        serviceRepository.getMongoDatabase().getCollection("services").drop();
+        try (ServiceRepository temp = new ServiceRepository()) {
+            temp.getMongoDatabase().getCollection("services").drop();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        serviceRepository = new ServiceRepository();
     }
 
     @AfterEach
     public void after() throws Exception {
-        //serviceRepository.close();
+        serviceRepository.close();
     }
 
     @Test

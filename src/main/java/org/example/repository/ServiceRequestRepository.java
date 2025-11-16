@@ -4,6 +4,8 @@ import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.FindOneAndUpdateOptions;
 import com.mongodb.client.model.ReturnDocument;
+import com.mongodb.client.result.UpdateResult;
+import com.mongodb.internal.bulk.UpdateRequest;
 import org.bson.Document;
 import org.example.mapper.ServiceRequestMapper;
 import org.example.mgd.ClientMgd;
@@ -85,7 +87,12 @@ public class ServiceRequestRepository extends MongoRepository<ServiceRequestMgd>
                 }
                 object.getClient().setCountRequests(updated.getCountRequests());
 
-                collection.replaceOne(eq("id", object.getId()), object);
+                UpdateResult result =  collection.replaceOne(
+                        and(eq("id", object.getId()), eq("endTime", null)), object
+                );
+                if (result.getMatchedCount() == 0) {
+                    return false;
+                }
                 session.commitTransaction();
                 return true;
             }

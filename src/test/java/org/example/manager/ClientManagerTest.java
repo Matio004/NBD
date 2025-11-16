@@ -23,12 +23,12 @@ public class ClientManagerTest {
 
     @BeforeEach
     void setUp() {
-        manager = new ClientManager();
         try (ClientRepository repository = new ClientRepository()){
             repository.getMongoDatabase().getCollection("clients").drop();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+        manager = new ClientManager();
     }
 
     @AfterEach

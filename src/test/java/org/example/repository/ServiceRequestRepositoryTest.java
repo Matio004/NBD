@@ -90,6 +90,7 @@ public class ServiceRequestRepositoryTest {
                 requestMgd.getClient(),
                 requestMgd.getService()
         );
+        assertFalse(repository.update(requestMgd));
         assertTrue(repository.update(updated));
         assertEquals(0, requestMgd.getClient().getCountRequests());
         assertEquals(end, repository.read(0).getEndTime());

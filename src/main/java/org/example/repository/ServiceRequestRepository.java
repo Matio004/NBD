@@ -73,22 +73,23 @@ public class ServiceRequestRepository extends MongoRepository<ServiceRequestMgd>
                 if (object.getEndTime().before(object.getBeginTime())) {
                     throw new Exception();
                 }
-            }
-            session.startTransaction();
-            ClientMgd updated = clients.findOneAndUpdate(
-                    session,
-                    eq("id", object.getClient().getId()),
-                    inc("countRequests", -1),
-                    new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
-            );
-            if (updated == null) {
-                throw new Exception("Nie ma takiego klienta");
-            }
-            object.getClient().setCountRequests(updated.getCountRequests());
+                session.startTransaction();
+                ClientMgd updated = clients.findOneAndUpdate(
+                        session,
+                        eq("id", object.getClient().getId()),
+                        inc("countRequests", -1),
+                        new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
+                );
+                if (updated == null) {
+                    throw new Exception("Nie ma takiego klienta");
+                }
+                object.getClient().setCountRequests(updated.getCountRequests());
 
-            collection.replaceOne(eq("id", object.getId()), object);
-            session.commitTransaction();
-            return true;
+                collection.replaceOne(eq("id", object.getId()), object);
+                session.commitTransaction();
+                return true;
+            }
+            return false;
         } catch (Exception e) {
             e.printStackTrace();
             return false;

@@ -1,33 +1,68 @@
 package org.example.manager;
 
-import org.example.model.Component;
-import org.example.model.ComponentService;
-import org.example.model.Consumable;
-import org.example.model.MaintenanceService;
+import org.example.model.*;
+import org.example.repository.ServiceRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ServiceManagerTest {
+    ServiceManager manager;
+
+    Service testService =  new ComponentService(
+            0,
+            12,
+            "CPU",
+            "wymiana procesora",
+            new Component("Ryzen 5 3600X", 1200)
+    );
+
+    @BeforeEach
+    void setUp() {
+        manager = new ServiceManager();
+        try (ServiceRepository repository = new ServiceRepository()){
+            repository.getMongoDatabase().getCollection("services").drop();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        manager.close();
+    }
+
     @Test
-    void testAddService() {
-        ServiceManager manager = new ServiceManager();
-        manager.addService(new MaintenanceService(0, 15, "Pasta", "wymianapasty", 1.5, new Consumable(2, 20)));
-        manager.addService(new MaintenanceService(1, 15, "Pasta", "wymianapasty", 1.5, new Consumable(2, 20)));
-        manager.addService(new MaintenanceService(2, 15, "Pasta", "wymianapasty", 1.5, new Consumable(2, 20)));
-        manager.addService(new MaintenanceService(2, 15, "Pasta", "wymianapasty", 1.5, new Consumable(2, 20)));
-        manager.addService(
-                new ComponentService(
-                        3,
-                        12,
-                        "CPU",
-                        "wymiana procesora",
-                        new Component("Ryzen 5 3600X", 1200)
-                )
+    void addService() {
+        assertTrue(manager.addService(testService));
+        assertEquals(1, manager.findAll().size());
+        manager.removeService(testService);
+    }
+
+    @Test
+    void updateService() {
+        manager.addService(testService);
+        assertEquals(0, manager.findService(0).getId());
+        Service updated =  new ComponentService(
+                testService.getId(),
+                testService.getBasePrice() * 2,
+                testService.getName(),
+                testService.getDescription(),
+                ((ComponentService)testService).getComponent()
         );
-        System.out.println(manager.findService(0));
-        assertEquals(manager.findService(0).getId(), 0);
+        assertTrue(manager.updateService(updated));
+        assertEquals(testService.getBasePrice() * 2, manager.findService(0).getBasePrice());
+        manager.removeService(updated);
+    }
+
+    @Test
+    void removeService() {
+        manager.addService(testService);
+        assertFalse(manager.findAll().isEmpty());
+        manager.removeService(testService);
+        assertTrue(manager.findAll().isEmpty());
     }
 }

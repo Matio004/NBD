@@ -1,7 +1,5 @@
 package org.example.model;
 
-import jakarta.persistence.*;
-
 import java.util.List;
 
 public abstract class Service {

@@ -1,18 +1,16 @@
 package org.example.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-
 import java.time.LocalDateTime;
+import java.util.Date;
 
 
-public class ServiceRequest extends AbstractEntity {
+public class ServiceRequest {
 
     private long id;
 
-    private LocalDateTime beginTime;
+    private Date beginTime;
 
-    private LocalDateTime endTime;
+    private Date endTime;
 
     private Client client;
 
@@ -22,11 +20,11 @@ public class ServiceRequest extends AbstractEntity {
         return id;
     }
 
-    public LocalDateTime getBeginTime() {
+    public Date getBeginTime() {
         return beginTime;
     }
 
-    public LocalDateTime getEndTime() {
+    public Date getEndTime() {
         return endTime;
     }
 
@@ -38,7 +36,7 @@ public class ServiceRequest extends AbstractEntity {
         return service;
     }
 
-    public void endService(LocalDateTime time) {
+    public void endService(Date time) {
         endTime = time;
     }
 
@@ -46,8 +44,16 @@ public class ServiceRequest extends AbstractEntity {
 
     }
 
-    public ServiceRequest(LocalDateTime beginTime, Client client, Service service) {
+    public ServiceRequest(Date beginTime, Client client, Service service) {
         this.beginTime = beginTime;
+        this.client = client;
+        this.service = service;
+    }
+
+    public ServiceRequest(long id, Date beginTime, Date endTime, Client client, Service service) {
+        this.id = id;
+        this.beginTime = beginTime;
+        this.endTime = endTime;
         this.client = client;
         this.service = service;
     }

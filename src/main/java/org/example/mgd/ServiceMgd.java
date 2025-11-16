@@ -1,5 +1,6 @@
 package org.example.mgd;
 
+import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
@@ -17,6 +18,10 @@ public abstract class ServiceMgd {
     @BsonProperty("description")
     private String description;
 
+    public ServiceMgd() {
+    }
+
+    @BsonCreator
     public ServiceMgd(
             @BsonProperty("id") long id,
             @BsonProperty("basePrice") int basePrice,

@@ -1,28 +1,81 @@
 package org.example.repository;
 
-import org.testcontainers.junit.jupiter.Testcontainers;
+import org.example.mgd.ComponentServiceMgd;
+import org.example.mgd.ServiceMgd;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-@Testcontainers
+import static org.junit.jupiter.api.Assertions.*;
+
+
 public class ServiceRepositoryTest {
-    /*private static ServiceRepository serviceRepository;
-    private static EntityManager em;
+    ServiceRepository serviceRepository = new ServiceRepository();
 
-    @Container
-    private static PostgreSQLContainer<?> postgreSQLContainer =
-            new PostgreSQLContainer<>(DockerImageName.parse("postgres:18"))
-                    .withDatabaseName("nbddb")
-                    .withUsername("nbd")
-                    .withPassword("nbdpassword");
     @BeforeEach
-    void init() {
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory("default");
-        em = emf.createEntityManager();
-        serviceRepository = new ServiceRepository(em);
+    public void before() {
+        serviceRepository.getMongoDatabase().getCollection("services").drop();
+    }
+
+    @AfterEach
+    public void after() throws Exception {
+        //serviceRepository.close();
     }
 
     @Test
-    void testConnection() {
-        assertNotNull(serviceRepository.read(100));
-    }*/
+    void addService() {
+        ServiceMgd service = new ComponentServiceMgd(
+                0,
+                15,
+                "Wymiana CPU",
+                "Wymiana procesora",
+                "Ryzen 5 3600X",
+                1400
+        );
+        serviceRepository.create(service);
+        assertEquals(0, serviceRepository.read(0).getId());
+        assertEquals(1, serviceRepository.findAll().size());
+    }
 
+    @Test
+    void removeService() {
+        ServiceMgd service = new ComponentServiceMgd(
+                0,
+                15,
+                "Wymiana CPU",
+                "Wymiana procesora",
+                "Ryzen 5 3600X",
+                1400
+        );
+        serviceRepository.create(service);
+        assertFalse(serviceRepository.findAll().isEmpty());
+        serviceRepository.delete(service.getId());
+        assertTrue(serviceRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void updateService() {
+        ComponentServiceMgd service = new ComponentServiceMgd(
+                0,
+                15,
+                "Wymiana CPU",
+                "Wymiana procesora",
+                "Ryzen 5 3600X",
+                1400
+        );
+        serviceRepository.create(service);
+        ComponentServiceMgd updated = new ComponentServiceMgd(
+                service.getId(),
+                service.getBasePrice(),
+                service.getName(),
+                service.getDescription(),
+                service.getComponentName(),
+                service.getComponentPrice() * 2
+        );
+        serviceRepository.update(updated);
+        assertEquals(
+                service.getComponentPrice() * 2,
+                ((ComponentServiceMgd)serviceRepository.read(0)).getComponentPrice()
+        );
+    }
 }

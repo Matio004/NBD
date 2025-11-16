@@ -46,6 +46,7 @@ public class ClientMgd {
                 ", lastName='" + lastName + '\'' +
                 ", email='" + email + '\'' +
                 ", phoneNumber='" + phoneNumber + '\'' +
+                ", countRequests=" + countRequests +
                 '}';
     }
 
@@ -71,5 +72,25 @@ public class ClientMgd {
 
     public int getCountRequests() {
         return countRequests;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public void setCountRequests(int countRequests) {
+        this.countRequests = countRequests;
     }
 }

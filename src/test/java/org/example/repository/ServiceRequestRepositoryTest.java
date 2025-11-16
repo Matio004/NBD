@@ -1,53 +1,112 @@
 package org.example.repository;
 
-import org.testcontainers.junit.jupiter.Testcontainers;
 
-@Testcontainers
+import org.example.mgd.ClientMgd;
+import org.example.mgd.ComponentServiceMgd;
+import org.example.mgd.ServiceMgd;
+import org.example.mgd.ServiceRequestMgd;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+
+
 public class ServiceRequestRepositoryTest {
-    /*private static ServiceRequestRepository serviceRequestRepository;
-    private static EntityManager em;
+    ServiceRequestRepository repository = new ServiceRequestRepository();
+    ClientRepository clientRepository = new ClientRepository();
+    ServiceRepository serviceRepository = new ServiceRepository();
 
-    //@Container
-    private static PostgreSQLContainer<?> postgreSQLContainer =
-            new PostgreSQLContainer<>(DockerImageName.parse("postgres:18"))
-                    .withDatabaseName("nbddb")
-                    .withUsername("nbd")
-                    .withPassword("nbdpassword");
+    ClientMgd testClient = new ClientMgd(
+            0,
+            "Wiktor",
+            "Kowalski",
+            "wk@wp.pl",
+            "123456789",
+            0
+    );
+
+    ServiceMgd testService = new ComponentServiceMgd(
+            0,
+            15,
+            "Wymiana CPU",
+            "Wymiana procesora",
+            "Ryzen 5 3600X",
+            1400
+    );
+
     @BeforeEach
-    void init() {
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory("default");
-        em = emf.createEntityManager();
-        serviceRequestRepository = new ServiceRequestRepository(em);
+    void setUp() {
+        repository.getMongoDatabase().getCollection("serviceRequests").drop();
+        clientRepository.getMongoDatabase().getCollection("clients").drop();
+        serviceRepository.getMongoDatabase().getCollection("services").drop();
+
+        clientRepository.create(testClient);
+        serviceRepository.create(testService);
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        repository.close();
+        clientRepository.close();
+        serviceRepository.close();
     }
 
     @Test
-    void testBusinessLogic() {
-        ServiceRequest serviceRequest = new ServiceRequest(
-                LocalDateTime.now(), em.find(Client.class, 100),
-                em.find(Service.class, 100)
+    void create() {
+        ServiceRequestMgd requestMgd = new ServiceRequestMgd(
+                0,
+                new Date(),
+                null,
+                testClient,
+                testService
         );
-        // Można dodać nowe zlecenie jeśli klient ma mniej niż 5
-        assertTrue(serviceRequestRepository.create(serviceRequest));
-        assertEquals(2, serviceRequestRepository.read(1).getClient().getCountRequests());
-
-        ServiceRequest serviceRequest1 = new ServiceRequest(
-                LocalDateTime.now(), em.find(Client.class, 101),
-                em.find(Service.class, 100)
-        );
-        // Nie można dodać nowego zlecenia jeżeli klient ma już 5
-        assertFalse(serviceRequestRepository.create(serviceRequest1));
-        assertNull(serviceRequestRepository.read(2));
+        assertTrue(repository.create(requestMgd));
+        assertEquals(0, repository.read(0).getId());
+        assertEquals(1, repository.read(0).getClient().getCountRequests());
+        assertEquals(1, repository.findAll().size());
     }
 
     @Test
-    void testEndServiceRequest() {
-        assertNull(em.find(ServiceRequest.class, 100).getEndTime());
-        assertEquals(1, em.find(Client.class, 100).getCountRequests());
-        serviceRequestRepository.endRequest(100);
+    void update() {
+        LocalDateTime now = LocalDateTime.now();
+        Date end = Date.from(now.plusDays(7).atZone(ZoneId.systemDefault()).toInstant());
+        ServiceRequestMgd requestMgd = new ServiceRequestMgd(
+                0,
+                Date.from(now.atZone(ZoneId.systemDefault()).toInstant()),
+                null,
+                testClient,
+                testService
+        );
+        assertTrue(repository.create(requestMgd));
+        assertEquals(1, requestMgd.getClient().getCountRequests());
+        ServiceRequestMgd updated = new ServiceRequestMgd(
+                requestMgd.getId(),
+                requestMgd.getBeginTime(),
+                end,
+                requestMgd.getClient(),
+                requestMgd.getService()
+        );
+        assertTrue(repository.update(updated));
+        assertEquals(0, requestMgd.getClient().getCountRequests());
+        assertEquals(end, repository.read(0).getEndTime());
+    }
 
-
-        assertNotNull(em.find(ServiceRequest.class, 100).getEndTime());
-        assertEquals(0, em.find(Client.class, 100).getCountRequests());
-
-    }*/
+    @Test
+    void delete() {
+        ServiceRequestMgd requestMgd = new ServiceRequestMgd(
+                0,
+                new Date(),
+                new Date(),
+                testClient,
+                testService
+        );
+        assertTrue(repository.create(requestMgd));
+        assertFalse(repository.findAll().isEmpty());
+        assertTrue(repository.delete(requestMgd.getId()));
+        assertTrue(repository.findAll().isEmpty());
+    }
 }

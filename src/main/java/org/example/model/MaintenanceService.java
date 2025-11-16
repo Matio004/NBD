@@ -1,7 +1,5 @@
 package org.example.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 
 public class MaintenanceService extends Service {

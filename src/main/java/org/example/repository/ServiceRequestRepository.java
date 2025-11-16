@@ -1,37 +1,122 @@
 package org.example.repository;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.LockModeType;
-import org.example.model.Client;
-import org.example.model.ServiceRequest;
-
-import java.time.LocalDateTime;
+import com.mongodb.client.ClientSession;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.FindOneAndUpdateOptions;
+import com.mongodb.client.model.ReturnDocument;
+import org.bson.Document;
+import org.example.mapper.ServiceRequestMapper;
+import org.example.mgd.ClientMgd;
+import org.example.mgd.ServiceRequestMgd;
+import java.util.ArrayList;
 import java.util.List;
 
-public class ServiceRequestRepository extends MongoRepository<ServiceRequest> {
+import static com.mongodb.client.model.Filters.*;
+import static com.mongodb.client.model.Updates.inc;
+
+public class ServiceRequestRepository extends MongoRepository<ServiceRequestMgd> {
+    private final MongoCollection<ServiceRequestMgd> collection = getMongoDatabase()
+            .getCollection("serviceRequests", ServiceRequestMgd.class);
+    private final MongoCollection<Document> documentCollection = getMongoDatabase()
+            .getCollection("serviceRequests");
+
+    private final MongoCollection<ClientMgd> clients = getMongoDatabase()
+            .getCollection("clients", ClientMgd.class);
+
+
     @Override
-    public boolean create(ServiceRequest object) {
-        return false;
+    public boolean create(ServiceRequestMgd object) {
+        try (ClientSession session = getClient().startSession()) {
+            if (object.getEndTime() != null) {
+                if (object.getEndTime().before(object.getBeginTime())) {
+                    throw new Exception();
+                }
+            }
+            session.startTransaction();
+            ClientMgd updated = clients.findOneAndUpdate(
+                    session,
+                    eq("id", object.getClient().getId()),
+                    inc("countRequests", 1),
+                    new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
+            );
+            if (updated == null) {
+                throw new Exception("Nie ma takiego klienta");
+            }
+            object.getClient().setCountRequests(updated.getCountRequests());
+
+            collection.insertOne(session, object);
+            session.commitTransaction();
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
-    public ServiceRequest read(long key) {
+    public ServiceRequestMgd read(long key) {
+        try {
+            Document request = documentCollection.find(eq("id", key)).first();
+            return request != null ? ServiceRequestMapper.documentToMgd(request) : null;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return null;
     }
 
     @Override
-    public boolean update(ServiceRequest object) {
-        return false;
+    public boolean update(ServiceRequestMgd object) {
+        // for ending request
+        try (ClientSession session = getClient().startSession()) {
+            if (object.getEndTime() != null) {
+                if (object.getEndTime().before(object.getBeginTime())) {
+                    throw new Exception();
+                }
+            }
+            session.startTransaction();
+            ClientMgd updated = clients.findOneAndUpdate(
+                    session,
+                    eq("id", object.getClient().getId()),
+                    inc("countRequests", -1),
+                    new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
+            );
+            if (updated == null) {
+                throw new Exception("Nie ma takiego klienta");
+            }
+            object.getClient().setCountRequests(updated.getCountRequests());
+
+            collection.replaceOne(eq("id", object.getId()), object);
+            session.commitTransaction();
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
     public boolean delete(long id) {
-        return false;
+        try {
+            collection.deleteOne(and(eq("id", id), ne("endTime", null)));
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
-    public List<ServiceRequest> findAll() {
-        return List.of();
+    public List<ServiceRequestMgd> findAll() {
+        try {
+            List<ServiceRequestMgd> requests = new ArrayList<>();
+
+            for (Document document: documentCollection.find()) {
+                requests.add(ServiceRequestMapper.documentToMgd(document));
+            }
+            return requests;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

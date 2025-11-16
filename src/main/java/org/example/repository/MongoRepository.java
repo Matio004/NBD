@@ -9,9 +9,7 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.CreateCollectionOptions;
 import com.mongodb.client.model.ValidationAction;
 import com.mongodb.client.model.ValidationOptions;
-import org.bson.BsonDocument;
 import org.bson.Document;
-import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 
@@ -19,14 +17,18 @@ import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 
 public abstract class MongoRepository<T> implements Repository<T> {
-    private ConnectionString connectionString = new ConnectionString(
+    private final ConnectionString connectionString = new ConnectionString(
             "mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=replica_set_single"
     );
-    private MongoCredential credential = MongoCredential.createCredential(
+    private final MongoCredential credential = MongoCredential.createCredential(
             "admin","admin", "adminpassword".toCharArray()
     );
 
-    CodecRegistry pojoCodecRegistry = fromProviders(PojoCodecProvider.builder().automatic(true).build());
+    CodecRegistry pojoCodecRegistry = fromProviders(
+            PojoCodecProvider.builder()
+                    .automatic(true)
+                    .build()
+            );
     CodecRegistry codecRegistry = fromRegistries(MongoClientSettings.getDefaultCodecRegistry(), pojoCodecRegistry);
     MongoClientSettings settings = MongoClientSettings.builder()
             .credential(credential)
@@ -43,7 +45,7 @@ public abstract class MongoRepository<T> implements Repository<T> {
 
     private void mongoClientConfiguration() {
         mongoClient = MongoClients.create(settings);
-        mongoDatabase = mongoClient.getDatabase("myMongoDB");
+        mongoDatabase = mongoClient.getDatabase("computerService");
 
         if (!collectionExists("clients")) {
             mongoDatabase.createCollection("clients", new CreateCollectionOptions().validationOptions(
@@ -110,6 +112,10 @@ public abstract class MongoRepository<T> implements Repository<T> {
 
     public MongoDatabase getMongoDatabase() {
         return mongoDatabase;
+    }
+
+    public MongoClient getClient() {
+        return mongoClient;
     }
 
     @Override

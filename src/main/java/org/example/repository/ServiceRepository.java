@@ -1,8 +1,6 @@
 package org.example.repository;
 
 import com.mongodb.client.MongoCollection;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import org.example.mgd.ServiceMgd;
 import org.example.model.Service;
 

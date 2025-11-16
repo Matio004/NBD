@@ -1,8 +1,8 @@
 package org.example.mapper;
 
 import org.bson.Document;
-import org.example.mgd.ComponentServiceComponentMgd;
-import org.example.mgd.MaintenanceServiceConsumableMgd;
+import org.example.mgd.ComponentServiceMgd;
+import org.example.mgd.MaintenanceServiceMgd;
 import org.example.mgd.ServiceMgd;
 import org.example.model.*;
 
@@ -20,16 +20,16 @@ public class ServiceMapper {
     private static final String CONSUMABLE_QUANTITY = "consumableQuantity";
 
     public static Service serviceFromMongo(ServiceMgd service) {
-        if (service instanceof MaintenanceServiceConsumableMgd) {
-            return serviceFromMongo((MaintenanceServiceConsumableMgd) service);
-        } else if (service instanceof ComponentServiceComponentMgd) {
-            return serviceFromMongo((ComponentServiceComponentMgd) service);
+        if (service instanceof MaintenanceServiceMgd) {
+            return serviceFromMongo((MaintenanceServiceMgd) service);
+        } else if (service instanceof ComponentServiceMgd) {
+            return serviceFromMongo((ComponentServiceMgd) service);
         } else {
             return null;
         }
     }
 
-    public static Service serviceFromMongo(MaintenanceServiceConsumableMgd service) {
+    public static Service serviceFromMongo(MaintenanceServiceMgd service) {
         return new MaintenanceService(
                 service.getId(),
                 service.getBasePrice(),
@@ -43,7 +43,7 @@ public class ServiceMapper {
         );
     }
 
-    public static Service serviceFromMongo(ComponentServiceComponentMgd service) {
+    public static Service serviceFromMongo(ComponentServiceMgd service) {
         return new ComponentService(
                 service.getId(),
                 service.getBasePrice(),
@@ -67,7 +67,7 @@ public class ServiceMapper {
     }
 
     public static ServiceMgd mongoFromService(MaintenanceService service) {
-        return new MaintenanceServiceConsumableMgd(
+        return new MaintenanceServiceMgd(
                 service.getId(),
                 service.getBasePrice(),
                 service.getName(),
@@ -79,7 +79,7 @@ public class ServiceMapper {
     }
 
     public static ServiceMgd mongoFromService(ComponentService service) {
-        return new ComponentServiceComponentMgd(
+        return new ComponentServiceMgd(
                 service.getId(),
                 service.getBasePrice(),
                 service.getName(),
@@ -91,21 +91,21 @@ public class ServiceMapper {
 
     public static ServiceMgd documentToMgd(Document document) {
         if (document.containsKey(COMPONENT_NAME)) {
-            return new ComponentServiceComponentMgd(
+            return new ComponentServiceMgd(
                     document.get(ID, Long.class),
                     document.get(BASE_PRICE, Integer.class),
                     document.get(NAME, String.class),
                     document.get(DESCRIPTION, String.class),
                     document.get(COMPONENT_NAME, String.class),
-                    document.get(COMPONENT_PRICE, Float.class)
+                    document.get(COMPONENT_PRICE, Double.class)
             );
         } else if (document.containsKey(COMPLEXITY_MODIFIER)) {
-            return new MaintenanceServiceConsumableMgd(
+            return new MaintenanceServiceMgd(
                     document.get(ID, Long.class),
                     document.get(BASE_PRICE, Integer.class),
                     document.get(NAME, String.class),
                     document.get(DESCRIPTION, String.class),
-                    document.get(COMPLEXITY_MODIFIER, Float.class),
+                    document.get(COMPLEXITY_MODIFIER, Double.class),
                     document.get(CONSUMABLE_PRICE, Integer.class),
                     document.get(CONSUMABLE_QUANTITY, Integer.class)
             );

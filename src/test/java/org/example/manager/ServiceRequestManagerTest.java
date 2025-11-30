@@ -1,15 +1,14 @@
 package org.example.manager;
 
-import org.example.mgd.ServiceRequestMgd;
 import org.example.model.*;
 import org.example.repository.ClientRepository;
+import org.example.repository.ServiceRequestRedisRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Calendar;
 import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,6 +45,12 @@ class ServiceRequestManagerTest {
         serviceRequestManager = new ServiceRequestManager();
         clientManager = new ClientManager();
         serviceManager = new ServiceManager();
+
+        try(ServiceRequestRedisRepository repository = new ServiceRequestRedisRepository()) {
+            repository.clearCache();
+        } catch (Exception _) {
+
+        }
 
         clientManager.addClient(testClient);
         serviceManager.addService(testService);

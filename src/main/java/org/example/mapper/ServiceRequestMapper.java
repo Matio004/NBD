@@ -1,13 +1,10 @@
 package org.example.mapper;
 
 import org.bson.Document;
-import org.example.mgd.ClientMgd;
 import org.example.mgd.ServiceRequestMgd;
-import org.example.model.Client;
-import org.example.model.Service;
 import org.example.model.ServiceRequest;
+import org.example.redis.ServiceRequestRedis;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 
 public class ServiceRequestMapper {
@@ -44,6 +41,26 @@ public class ServiceRequestMapper {
                 document.get(END_TIME, Date.class),
                 ClientMapper.documentToMgd((Document) document.get(CLIENT)),
                 ServiceMapper.documentToMgd((Document) document.get(SERVICE))
+        );
+    }
+
+    public static ServiceRequestRedis redisFromMongo(ServiceRequestMgd request) {
+        return new ServiceRequestRedis(
+                request.getId(),
+                request.getBeginTime(),
+                request.getEndTime(),
+                ClientMapper.redisFromMongo(request.getClient()),
+                ServiceMapper.redisFromMongo(request.getService())
+        );
+    }
+
+    public static ServiceRequestMgd mongoFromRedis(ServiceRequestRedis request) {
+        return new ServiceRequestMgd(
+                request.getId(),
+                request.getBeginTime(),
+                request.getEndTime(),
+                ClientMapper.mongoFromRedis(request.getClient()),
+                ServiceMapper.mongoFromRedis(request.getService())
         );
     }
 }

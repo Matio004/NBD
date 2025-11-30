@@ -1,12 +1,10 @@
 package org.example.manager;
 
-import org.example.mapper.ClientMapper;
 import org.example.mapper.ServiceRequestMapper;
-import org.example.mgd.ClientMgd;
 import org.example.mgd.ServiceRequestMgd;
-import org.example.model.Client;
 import org.example.model.ServiceRequest;
 import org.example.repository.ServiceRequestRepository;
+import org.example.repository.ServiceRequestRepositoryCacheDecorator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +13,7 @@ public class ServiceRequestManager implements AutoCloseable {
     private final ServiceRequestRepository repository;
 
     public ServiceRequestManager() {
-        repository = new ServiceRequestRepository();
+        repository = new ServiceRequestRepositoryCacheDecorator();
     }
 
     public boolean newRequest(ServiceRequest request) {

@@ -3,6 +3,7 @@ package org.example.mapper;
 import org.bson.Document;
 import org.example.mgd.ClientMgd;
 import org.example.model.Client;
+import org.example.redis.ClientRedis;
 
 public class ClientMapper {
     private static final String ID = "id";
@@ -42,6 +43,28 @@ public class ClientMapper {
                 document.get(EMAIL, String.class),
                 document.get(PHONE_NUMBER, String.class),
                 document.get(COUNT_REQUESTS, Integer.class)
+        );
+    }
+
+    public static ClientRedis redisFromMongo(ClientMgd client) {
+        return new ClientRedis(
+                client.getId(),
+                client.getFirstName(),
+                client.getLastName(),
+                client.getEmail(),
+                client.getPhoneNumber(),
+                client.getCountRequests()
+        );
+    }
+
+    public static ClientMgd mongoFromRedis(ClientRedis client) {
+        return new ClientMgd(
+                client.getId(),
+                client.getFirstName(),
+                client.getLastName(),
+                client.getEmail(),
+                client.getPhoneNumber(),
+                client.getCountRequests()
         );
     }
 }

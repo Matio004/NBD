@@ -5,6 +5,9 @@ import org.example.mgd.ComponentServiceMgd;
 import org.example.mgd.MaintenanceServiceMgd;
 import org.example.mgd.ServiceMgd;
 import org.example.model.*;
+import org.example.redis.ComponentServiceRedis;
+import org.example.redis.MaintenanceServiceRedis;
+import org.example.redis.ServiceRedis;
 
 public class ServiceMapper {
     private static final String ID = "id";
@@ -112,5 +115,71 @@ public class ServiceMapper {
         } else {
             return null;
         }
+    }
+
+    public static ServiceRedis redisFromMongo(ServiceMgd service) {
+        if (service instanceof MaintenanceServiceMgd) {
+            return redisFromMongo((MaintenanceServiceMgd) service);
+        } else if (service instanceof ComponentServiceMgd) {
+            return redisFromMongo((ComponentServiceMgd) service);
+        } else {
+            return null;
+        }
+    }
+
+    public static ServiceRedis redisFromMongo(MaintenanceServiceMgd service) {
+        return new MaintenanceServiceRedis(
+                service.getId(),
+                service.getBasePrice(),
+                service.getName(),
+                service.getDescription(),
+                service.getComplexityModifier(),
+                service.getPrice(),
+                service.getQuantity()
+        );
+    }
+
+    public static ServiceRedis redisFromMongo(ComponentServiceMgd service) {
+        return new ComponentServiceRedis(
+                service.getId(),
+                service.getBasePrice(),
+                service.getName(),
+                service.getDescription(),
+                service.getComponentName(),
+                service.getComponentPrice()
+        );
+    }
+
+    public static ServiceMgd mongoFromRedis(ServiceRedis service) {
+        if (service instanceof MaintenanceServiceRedis) {
+            return mongoFromRedis((MaintenanceServiceRedis) service);
+        } else if (service instanceof ComponentServiceRedis) {
+            return mongoFromRedis((ComponentServiceRedis) service);
+        } else {
+            return null;
+        }
+    }
+
+    public static ServiceMgd mongoFromRedis(MaintenanceServiceRedis service) {
+        return new MaintenanceServiceMgd(
+                service.getId(),
+                service.getBasePrice(),
+                service.getName(),
+                service.getDescription(),
+                service.getComplexityModifier(),
+                service.getPrice(),
+                service.getQuantity()
+        );
+    }
+
+    public static ServiceMgd mongoFromRedis(ComponentServiceRedis service) {
+        return new ComponentServiceMgd(
+                service.getId(),
+                service.getBasePrice(),
+                service.getName(),
+                service.getDescription(),
+                service.getComponentName(),
+                service.getComponentPrice()
+        );
     }
 }

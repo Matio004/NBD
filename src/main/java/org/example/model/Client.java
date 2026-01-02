@@ -1,8 +1,17 @@
 package org.example.model;
 
+import com.datastax.oss.driver.api.mapper.annotations.CqlName;
+import com.datastax.oss.driver.api.mapper.annotations.Entity;
+import com.datastax.oss.driver.api.mapper.annotations.PartitionKey;
+import org.example.Config;
 
+import java.util.UUID;
+
+@Entity(defaultKeyspace = Config.KEY_SPACE)
+@CqlName("client")
 public class Client {
-    private long id;
+    @PartitionKey
+    private UUID id;
 
     private String firstName;
 
@@ -12,8 +21,6 @@ public class Client {
 
     private String phoneNumber;
 
-    private int countRequests = 0;
-
     @Override
     public String toString() {
         return "Client{" +
@@ -21,8 +28,7 @@ public class Client {
                 ", firstName='" + firstName + '\'' +
                 ", lastName='" + lastName + '\'' +
                 ", email='" + email + '\'' +
-                ", phoneNumber='" + phoneNumber + '\'' +
-                ", countRequests=" + countRequests +
+                ", phoneNumber='" + phoneNumber +
                 '}';
     }
 
@@ -31,22 +37,20 @@ public class Client {
     }
 
     public Client(
-            long id,
+            UUID id,
             String firstName,
             String lastName,
             String email,
-            String phoneNumber,
-            int countRequests
+            String phoneNumber
     ) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phoneNumber = phoneNumber;
-        this.countRequests = countRequests;
     }
 
-    public long getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -66,15 +70,23 @@ public class Client {
         return phoneNumber;
     }
 
-    public int getCountRequests() {
-        return countRequests;
+    public void setId(UUID id) {
+        this.id = id;
     }
 
-    public void newRequest() {
-        countRequests++;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
     }
 
-    public void removeRequest() {
-        countRequests--;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 }

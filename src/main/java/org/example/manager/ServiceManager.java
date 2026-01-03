@@ -1,46 +1,48 @@
 package org.example.manager;
 
-import org.example.mapper.ServiceMapper;
-import org.example.mgd.ServiceMgd;
+import org.example.ProjectMapper;
+import org.example.dao.ServiceDao;
 import org.example.model.Service;
-import org.example.repository.ServiceRepository;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class ServiceManager implements AutoCloseable {
-    private final ServiceRepository repository;
+    private final ServiceDao serviceDao;
 
-    public ServiceManager() {
-        this.repository = new ServiceRepository();
+    public ServiceManager(ProjectMapper projectMapper) {
+        this.serviceDao = projectMapper.getServiceDao();
     }
 
     public boolean addService(Service service) {
-        return repository.create(ServiceMapper.mongoFromService(service));
+        serviceDao.create(service);
+        return true;
     }
 
     public boolean updateService(Service service) {
-        return repository.update(ServiceMapper.mongoFromService(service));
+        serviceDao.update(service);
+        return true;
     }
 
     public boolean removeService(Service service) {
-        return repository.delete(service.getId());
-    }
-
-    public List<Service> findAll() {
-        List<Service> services =  new ArrayList<>();
-        for (ServiceMgd serviceMgd: repository.findAll()) {
-            services.add(ServiceMapper.serviceFromMongo(serviceMgd));
+        if (serviceDao.findServiceByUUID(service.getId()) == null) {
+            return false;
         }
-        return services;
+        serviceDao.delete(service);
+        return true;
     }
 
-    public Service findService(long id) {
-        return ServiceMapper.serviceFromMongo(repository.read(id));
+    public List<Service> findAll()
+    {
+        return serviceDao.findAllServices().all();
+    }
+
+    public Service findService(UUID id) {
+        return serviceDao.findServiceByUUID(id);
     }
 
     @Override
     public void close() throws Exception {
-        repository.close();
+
     }
 }

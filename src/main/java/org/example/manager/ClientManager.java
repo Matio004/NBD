@@ -1,46 +1,42 @@
 package org.example.manager;
 
-import org.example.mapper.ClientMapper;
-import org.example.mgd.ClientMgd;
+import org.example.ProjectMapper;
+import org.example.dao.ClientDao;
 import org.example.model.Client;
-import org.example.repository.ClientRepository;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
-public class ClientManager implements AutoCloseable {
-    private final ClientRepository repository;
+public class ClientManager {
+    private final ClientDao clientDao;
 
-    public ClientManager() {
-        this.repository = new ClientRepository();
+    public ClientManager(ProjectMapper projectMapper) {
+        this.clientDao = projectMapper.getClientDao();
     }
 
     public boolean addClient(Client client) {
-        return repository.create(ClientMapper.mongoFromClient(client));
+        clientDao.create(client);
+        return true;
     }
 
     public boolean updateClient(Client client) {
-        return repository.update(ClientMapper.mongoFromClient(client));
+        clientDao.update(client);
+        return true;
     }
 
     public boolean removeClient(Client client) {
-        return repository.delete(client.getId());
+        if (clientDao.findClientByUUID(client.getId()) == null) {
+            return false;
+        }
+        clientDao.delete(client);
+        return true;
     }
 
     public List<Client> findAll() {
-        List<Client> clients = new ArrayList<>();
-        for (ClientMgd clientMgd: repository.findAll()) {
-            clients.add(ClientMapper.clientFromMongo(clientMgd));
-        }
-        return clients;
+        return clientDao.findAllClients().all();
     }
 
-    public Client findClient(long id) {
-        return ClientMapper.clientFromMongo(repository.read(id));
-    }
-
-    @Override
-    public void close() throws Exception {
-        repository.close();
+    public Client findClient(UUID id) {
+        return clientDao.findClientByUUID(id);
     }
 }

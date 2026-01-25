@@ -117,6 +117,24 @@ public class ServiceMapper {
         }
     }
 
+    public static Document mgdToDocument(ServiceMgd service) {
+        if (service == null) return null;
+        Document doc = new Document("id", service.getId())
+                .append("basePrice", service.getBasePrice())
+                .append("name", service.getName())
+                .append("description", service.getDescription());
+
+        if (service instanceof ComponentServiceMgd cs) {
+            doc.append("componentName", cs.getComponentName())
+                    .append("componentPrice", cs.getComponentPrice());
+        } else if (service instanceof MaintenanceServiceMgd ms) {
+            doc.append("complexityModifier", ms.getComplexityModifier())
+                    .append("consumablePrice", ms.getPrice())
+                    .append("consumableQuantity", ms.getQuantity());
+        }
+        return doc;
+    }
+
     public static ServiceRedis redisFromMongo(ServiceMgd service) {
         if (service instanceof MaintenanceServiceMgd) {
             return redisFromMongo((MaintenanceServiceMgd) service);

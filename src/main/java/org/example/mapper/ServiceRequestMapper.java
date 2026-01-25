@@ -44,6 +44,15 @@ public class ServiceRequestMapper {
         );
     }
 
+    public static Document mgdToDocument(ServiceRequestMgd request) {
+        if (request == null) return null;
+        return new Document("id", request.getId())
+                .append("beginTime", request.getBeginTime())
+                .append("endTime", request.getEndTime())
+                .append("client", ClientMapper.mgdToDocument(request.getClient()))
+                .append("service", ServiceMapper.mgdToDocument(request.getService()));
+    }
+
     public static ServiceRequestRedis redisFromMongo(ServiceRequestMgd request) {
         return new ServiceRequestRedis(
                 request.getId(),

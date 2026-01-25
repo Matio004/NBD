@@ -46,6 +46,16 @@ public class ClientMapper {
         );
     }
 
+    public static Document mgdToDocument(ClientMgd client) {
+        if (client == null) return null;
+        return new Document("id", client.getId())
+                .append("firstName", client.getFirstName())
+                .append("lastName", client.getLastName())
+                .append("email", client.getEmail())
+                .append("phoneNumber", client.getPhoneNumber())
+                .append("countRequests", client.getCountRequests());
+    }
+
     public static ClientRedis redisFromMongo(ClientMgd client) {
         return new ClientRedis(
                 client.getId(),

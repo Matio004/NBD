@@ -6,24 +6,24 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.example.mgd.AnalyticsRecordMdg;
+import org.bson.Document;
 import org.example.repository.MongoRepository;
-import org.example.repository.RedisRepository;
 
 import java.time.Duration;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 
-public class ServiceRequestConsumer extends MongoRepository<AnalyticsRecordMdg> implements Runnable {
+public class ServiceRequestConsumer extends MongoRepository<Document> implements Runnable {
     private final KafkaConsumer<String, String> consumer;
     private final String consumerId;
 
-    private final MongoCollection<AnalyticsRecordMdg> collection;
+    private final MongoCollection<Document> collection;
 
     public ServiceRequestConsumer(String consumerId) {
         super();
-        this.collection = getMongoDatabase().getCollection("analytics", AnalyticsRecordMdg.class);
+        this.collection = getMongoDatabase().getCollection("analytics");
 
         this.consumerId = consumerId;
 
@@ -49,12 +49,9 @@ public class ServiceRequestConsumer extends MongoRepository<AnalyticsRecordMdg> 
                             consumerId, consumer.groupMetadata().memberId(),
                             record.partition(), record.offset()
                             );
-                    ServiceRequestEventMgd event = RedisRepository.getJsonb()
-                            .fromJson(record.value(), ServiceRequestEventMgd.class);
-                    collection.insertOne(new AnalyticsRecordMdg(
-                            event.getRequest(),
-                            event.getServicePoint()
-                    ));
+                    Document document = Document.parse(record.value())
+                            .append("processedAt", new Date());
+                    collection.insertOne(document);
                 }
             }
         } finally {
@@ -63,17 +60,17 @@ public class ServiceRequestConsumer extends MongoRepository<AnalyticsRecordMdg> 
     }
 
     @Override
-    public boolean create(AnalyticsRecordMdg object) {
+    public boolean create(Document object) {
         return false;
     }
 
     @Override
-    public AnalyticsRecordMdg read(long key) {
+    public Document read(long key) {
         return null;
     }
 
     @Override
-    public boolean update(AnalyticsRecordMdg object) {
+    public boolean update(Document object) {
         return false;
     }
 
@@ -83,7 +80,7 @@ public class ServiceRequestConsumer extends MongoRepository<AnalyticsRecordMdg> 
     }
 
     @Override
-    public List<AnalyticsRecordMdg> findAll() {
+    public List<Document> findAll() {
         return List.of();
     }
 }

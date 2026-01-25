@@ -8,6 +8,8 @@ import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.bson.Document;
+import org.example.mapper.ServiceRequestMapper;
 import org.example.repository.RedisRepository;
 
 import java.util.Collections;
@@ -41,8 +43,11 @@ public class KafkaServiceManager implements AutoCloseable {
     }
 
     public void sendRequestEvent(ServiceRequestEventMgd event) {
-        String json = RedisRepository.getJsonb().toJson(event);
-        producer.send(new ProducerRecord<>(TOPIC, String.valueOf(event.getRequest().getClient().getId()), json));
+        Document eventDoc = new Document("servicePoint", event.getServicePoint())
+                .append("request", ServiceRequestMapper.mgdToDocument(event.getRequest()));
+        producer.send(new ProducerRecord<>(TOPIC,
+                String.valueOf(event.getRequest().getClient().getId()),
+                eventDoc.toJson()));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package org.example.manager;
 
+import org.example.KafkaServiceManager;
+import org.example.ServiceRequestEvent;
 import org.example.mapper.ServiceRequestMapper;
 import org.example.mgd.ServiceRequestMgd;
 import org.example.model.ServiceRequest;
@@ -11,13 +13,21 @@ import java.util.List;
 
 public class ServiceRequestManager implements AutoCloseable {
     private final ServiceRequestRepository repository;
+    private final KafkaServiceManager kafkaServiceManager = new KafkaServiceManager();
 
     public ServiceRequestManager() {
         repository = new ServiceRequestRepositoryCacheDecorator();
     }
 
     public boolean newRequest(ServiceRequest request) {
-        return repository.create(ServiceRequestMapper.mongoFromServiceRequest(request));
+        boolean result = repository.create(ServiceRequestMapper.mongoFromServiceRequest(request));
+
+        if (result) {
+            ServiceRequestEvent event = new ServiceRequestEvent(request, "Main computer service");
+            kafkaServiceManager.sendRequestEvent(event);
+        }
+
+        return result;
     }
 
     public boolean endRequest(ServiceRequest request) {

@@ -2,6 +2,7 @@ package org.example.model;
 
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.StringJoiner;
 
 
 public class ServiceRequest {
@@ -60,10 +61,12 @@ public class ServiceRequest {
 
     @Override
     public String toString() {
-        return "ServiceRequest{" +
-                "id=" + id +
-                ", beginTime=" + beginTime +
-                ", endTime=" + endTime +
-                '}';
+        return new StringJoiner(", ", ServiceRequest.class.getSimpleName() + "[", "]")
+                .add("id=" + id)
+                .add("beginTime=" + beginTime)
+                .add("endTime=" + endTime)
+                .add("client=" + client)
+                .add("service=" + service)
+                .toString();
     }
 }

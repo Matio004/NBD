@@ -1,21 +1,30 @@
 package org.example;
 
+import com.mongodb.client.MongoCollection;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.example.mgd.AnalyticsRecordMdg;
+import org.example.repository.MongoRepository;
 import org.example.repository.RedisRepository;
 
 import java.time.Duration;
 import java.util.Collections;
+import java.util.List;
 import java.util.Properties;
 
-public class ServiceRequestConsumer implements Runnable {
+public class ServiceRequestConsumer extends MongoRepository<AnalyticsRecordMdg> implements Runnable {
     private final KafkaConsumer<String, String> consumer;
     private final String consumerId;
 
+    private final MongoCollection<AnalyticsRecordMdg> collection;
+
     public ServiceRequestConsumer(String consumerId) {
+        super();
+        this.collection = getMongoDatabase().getCollection("analytics", AnalyticsRecordMdg.class);
+
         this.consumerId = consumerId;
 
         Properties properties = new Properties();
@@ -40,9 +49,12 @@ public class ServiceRequestConsumer implements Runnable {
                             consumerId, consumer.groupMetadata().memberId(),
                             record.partition(), record.offset()
                             );
-                    ServiceRequestEvent event = RedisRepository.getJsonb()
-                            .fromJson(record.value(), ServiceRequestEvent.class);
-                    saveToAnalytics(event);
+                    ServiceRequestEventMgd event = RedisRepository.getJsonb()
+                            .fromJson(record.value(), ServiceRequestEventMgd.class);
+                    collection.insertOne(new AnalyticsRecordMdg(
+                            event.getRequest(),
+                            event.getServicePoint()
+                    ));
                 }
             }
         } finally {
@@ -50,7 +62,28 @@ public class ServiceRequestConsumer implements Runnable {
         }
     }
 
-    private void saveToAnalytics(ServiceRequestEvent event) {
-        System.out.println("Zapisano do bazy analitycznej zgłoszenie ID: " + event.getRequest().getId());
+    @Override
+    public boolean create(AnalyticsRecordMdg object) {
+        return false;
+    }
+
+    @Override
+    public AnalyticsRecordMdg read(long key) {
+        return null;
+    }
+
+    @Override
+    public boolean update(AnalyticsRecordMdg object) {
+        return false;
+    }
+
+    @Override
+    public boolean delete(long id) {
+        return false;
+    }
+
+    @Override
+    public List<AnalyticsRecordMdg> findAll() {
+        return List.of();
     }
 }

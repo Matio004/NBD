@@ -1,7 +1,7 @@
 package org.example.manager;
 
 import org.example.KafkaServiceManager;
-import org.example.ServiceRequestEvent;
+import org.example.ServiceRequestEventMgd;
 import org.example.mapper.ServiceRequestMapper;
 import org.example.mgd.ServiceRequestMgd;
 import org.example.model.ServiceRequest;
@@ -23,7 +23,10 @@ public class ServiceRequestManager implements AutoCloseable {
         boolean result = repository.create(ServiceRequestMapper.mongoFromServiceRequest(request));
 
         if (result) {
-            ServiceRequestEvent event = new ServiceRequestEvent(request, "Main computer service");
+            ServiceRequestEventMgd event = new ServiceRequestEventMgd(
+                    ServiceRequestMapper.mongoFromServiceRequest(request),
+                    "Main computer service"
+            );
             kafkaServiceManager.sendRequestEvent(event);
         }
 

@@ -4,6 +4,8 @@ import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
+import java.util.StringJoiner;
+
 @BsonDiscriminator(key = "_class")
 public abstract class ServiceMgd {
     @BsonProperty("id")
@@ -48,5 +50,15 @@ public abstract class ServiceMgd {
 
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public String toString() {
+        return new StringJoiner(", ", ServiceMgd.class.getSimpleName() + "[", "]")
+                .add("id=" + id)
+                .add("basePrice=" + basePrice)
+                .add("name='" + name + "'")
+                .add("description='" + description + "'")
+                .toString();
     }
 }

@@ -1,6 +1,5 @@
 package org.example;
 
-import com.fasterxml.jackson.databind.annotation.JsonAppend;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -9,7 +8,6 @@ import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
-import org.example.model.ServiceRequest;
 import org.example.repository.RedisRepository;
 
 import java.util.Collections;
@@ -42,7 +40,7 @@ public class KafkaServiceManager implements AutoCloseable {
         }
     }
 
-    public void sendRequestEvent(ServiceRequestEvent event) {
+    public void sendRequestEvent(ServiceRequestEventMgd event) {
         String json = RedisRepository.getJsonb().toJson(event);
         producer.send(new ProducerRecord<>(TOPIC, String.valueOf(event.getRequest().getClient().getId()), json));
     }

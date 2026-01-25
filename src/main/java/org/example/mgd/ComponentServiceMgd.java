@@ -4,6 +4,8 @@ import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
+import java.util.StringJoiner;
+
 @BsonDiscriminator(key = "_class", value = "componentService")
 public class ComponentServiceMgd extends ServiceMgd {
 
@@ -38,4 +40,12 @@ public class ComponentServiceMgd extends ServiceMgd {
         return componentPrice;
     }
 
+    @Override
+    public String toString() {
+        return new StringJoiner(", ", ComponentServiceMgd.class.getSimpleName() + "[", "]")
+                .add("componentName='" + componentName + "'")
+                .add("componentPrice=" + componentPrice)
+                .add(super.toString())
+                .toString();
+    }
 }

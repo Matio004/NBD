@@ -5,6 +5,7 @@ import org.bson.codecs.pojo.annotations.BsonProperty;
 
 
 import java.util.Date;
+import java.util.StringJoiner;
 
 public class ServiceRequestMgd {
     @BsonProperty("id")
@@ -50,6 +51,9 @@ public class ServiceRequestMgd {
         this.service = service;
     }
 
+    public ServiceRequestMgd() {
+    }
+
     public long getId() {
         return id;
     }
@@ -68,5 +72,16 @@ public class ServiceRequestMgd {
 
     public ServiceMgd getService() {
         return service;
+    }
+
+    @Override
+    public String toString() {
+        return new StringJoiner(", ", ServiceRequestMgd.class.getSimpleName() + "[", "]")
+                .add("id=" + id)
+                .add("beginTime=" + beginTime)
+                .add("endTime=" + endTime)
+                .add("client=" + client)
+                .add("service=" + service)
+                .toString();
     }
 }

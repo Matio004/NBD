@@ -4,6 +4,8 @@ import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
+import java.util.StringJoiner;
+
 @BsonDiscriminator(key = "_class", value = "maintenanceService")
 public class MaintenanceServiceMgd extends ServiceMgd {
     @BsonProperty("complexityModifier")
@@ -45,5 +47,15 @@ public class MaintenanceServiceMgd extends ServiceMgd {
 
     public int getQuantity() {
         return quantity;
+    }
+
+    @Override
+    public String toString() {
+        return new StringJoiner(", ", MaintenanceServiceMgd.class.getSimpleName() + "[", "]")
+                .add("complexityModifier=" + complexityModifier)
+                .add("price=" + price)
+                .add("quantity=" + quantity)
+                .add(super.toString())
+                .toString();
     }
 }

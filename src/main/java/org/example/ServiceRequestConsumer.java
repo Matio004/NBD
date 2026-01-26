@@ -1,5 +1,6 @@
 package org.example;
 
+import com.mongodb.MongoWriteException;
 import com.mongodb.client.MongoCollection;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -33,6 +34,7 @@ public class ServiceRequestConsumer extends MongoRepository<Document> implements
         properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        properties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
 
         this.consumer = new KafkaConsumer<>(properties);
         this.consumer.subscribe(Collections.singletonList(KafkaServiceManager.TOPIC));
@@ -51,7 +53,22 @@ public class ServiceRequestConsumer extends MongoRepository<Document> implements
                             );
                     Document document = Document.parse(record.value())
                             .append("processedAt", new Date());
-                    collection.insertOne(document);
+
+                    try {
+                        Document reqDoc = (Document) document.get("request");
+                        if (reqDoc != null) {
+                            document.put("_id", reqDoc.get("id", Number.class).longValue());
+                        }
+                        collection.insertOne(document);
+                    } catch (MongoWriteException e) {
+                        if (e.getError().getCode() == 11000) {
+
+                        } else throw e;
+                    }
+                }
+
+                if (!records.isEmpty()) {
+                    consumer.commitSync();
                 }
             }
         } finally {
